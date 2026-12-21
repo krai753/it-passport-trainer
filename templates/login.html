@@ -10,6 +10,18 @@
         label { font-weight: bold; display: block; margin-bottom: 5px; }
         .btn { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
         .flash { color: red; margin-bottom: 15px; font-size: 0.9em; }
+
+        .qr-card {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .qr-card h3 { margin: 0 0 8px; font-size: 1rem; }
+        .qr-card p { margin: 0 0 12px; font-size: 0.85em; color: #555; word-break: break-all; }
+        #qrcode { display: inline-flex; justify-content: center; padding: 8px; background: #fff; }
     </style>
 </head>
 <body>
@@ -31,5 +43,24 @@
             Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
         </p>
     </div>
+
+    <div class="qr-card">
+        <h3>Scan to Open on Phone</h3>
+        <p id="page-url">https://it-passport-trainer.onrender.com</p>
+        <div id="qrcode"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        (function () {
+            const targetUrl = window.location.origin + "{{ url_for('login') }}";
+            document.getElementById("page-url").textContent = targetUrl;
+            new QRCode(document.getElementById("qrcode"), {
+                text: targetUrl,
+                width: 160,
+                height: 160
+            });
+        })();
+    </script>
 </body>
 </html>
