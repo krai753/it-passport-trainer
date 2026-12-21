@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Number of Questions - IT Passport Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 0; }
+        .page-wrap { display: flex; justify-content: center; align-items: center; min-height: calc(100vh - 80px); padding: 20px; box-sizing: border-box; }
+        .card { background: #ffffff; padding: 32px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); width: 100%; max-width: 440px; text-align: center; }
+        h2 { margin-top: 0; color: #222; }
+        p.subtitle { color: #555; font-size: 14px; margin-bottom: 24px; }
+        .flash-msg { background: #fff3cd; color: #856404; padding: 10px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .preset-btn { padding: 14px; font-size: 16px; font-weight: bold; border: 2px solid #0066cc; border-radius: 8px; background: #f0f7ff; color: #0066cc; cursor: pointer; transition: all 0.2s ease; }
+        .preset-btn:hover:not(:disabled) { background: #0066cc; color: #ffffff; }
+        .preset-btn:disabled { border-color: #ccc; background: #eee; color: #999; cursor: not-allowed; }
+        .custom-box { margin-top: 18px; padding-top: 18px; border-top: 1px solid #e5e7eb; }
+        label { display: block; font-size: 14px; color: #333; margin-bottom: 8px; }
+        input[type="number"] { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; margin-bottom: 12px; text-align: center; }
+        .start-btn { width: 100%; padding: 12px; font-size: 16px; font-weight: bold; background-color: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; }
+        .start-btn:hover:not(:disabled) { background-color: #218838; }
+        .start-btn:disabled { background-color: #94d3a2; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div style="background: #333; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <a href="{{ url_for('select_questions') }}" style="color: white; text-decoration: none; font-weight: bold; font-size: 1.1em;">IT Passport Quiz</a>
+        </div>
+        <div>
+            {% if current_user.is_authenticated %}
+                <span style="margin-right: 15px;">👤 {{ current_user.username }}</span>
+                <a href="{{ url_for('select_questions') }}" style="color: #28d07d; text-decoration: none; margin-right: 15px;">Quiz</a>
+                <a href="{{ url_for('dashboard') }}" style="color: #4da3ff; text-decoration: none; margin-right: 15px;">My Dashboard</a>
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin') }}" style="color: #ffc107; text-decoration: none; margin-right: 15px;">Admin Panel</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" style="color: #ff6b6b; text-decoration: none;">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" style="color: white; text-decoration: none; margin-right: 15px;">Login</a>
+                <a href="{{ url_for('register') }}" style="color: #4da3ff; text-decoration: none;">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="page-wrap">
+        <div class="card">
+            <h2>Welcome, {{ current_user.username }}!</h2>
+            <p class="subtitle">
+                Total available questions in bank: <strong>{{ total_available }}</strong><br>
+                How many questions would you like to attend?
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-msg">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('select_language') }}" method="GET">
+                <div class="options-grid">
+                    <button type="submit" name="num" value="5" class="preset-btn" {% if total_available < 5 %}disabled{% endif %}>5 Questions</button>
+                    <button type="submit" name="num" value="10" class="preset-btn" {% if total_available < 10 %}disabled{% endif %}>10 Questions</button>
+                    <button type="submit" name="num" value="20" class="preset-btn" {% if total_available < 20 %}disabled{% endif %}>20 Questions</button>
+                    <button type="submit" name="num" value="{{ total_available }}" class="preset-btn" {% if total_available < 1 %}disabled{% endif %}>All ({{ total_available }})</button>
+                </div>
+            </form>
+
+            <form action="{{ url_for('select_language') }}" method="GET" class="custom-box">
+                <label for="custom_num">Or enter a custom number ({{ 1 if total_available > 0 else 0 }} – {{ total_available }}):</label>
+                <input
+                    type="number"
+                    id="custom_num"
+                    name="num"
+                    min="{{ 1 if total_available > 0 else 0 }}"
+                    max="{{ total_available }}"
+                    value="{{ [10, total_available] | min if total_available > 0 else 0 }}"
+                    {% if total_available < 1 %}disabled{% endif %}
+                    required
+                >
+                <button type="submit" class="start-btn" {% if total_available < 1 %}disabled{% endif %}>Continue</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

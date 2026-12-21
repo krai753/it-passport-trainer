@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - IT Passport Quiz</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 20px; background: #f8f9fa; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        textarea, input, select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; font-size: 0.9em; }
+        .btn { padding: 10px 18px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-danger { background: #dc3545; color: white; padding: 5px 10px; font-size: 0.85em; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #f1f1f1; }
+    </style>
+</head>
+<body>
+    <div style="background: #333; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-radius: 6px;">
+        <div>
+            <a href="{{ url_for('select_questions') }}" style="color: white; text-decoration: none; font-weight: bold; font-size: 1.1em;">IT Passport Quiz</a>
+        </div>
+        <div>
+            {% if current_user.is_authenticated %}
+                <span style="margin-right: 15px;">👤 {{ current_user.username }}</span>
+                <a href="{{ url_for('select_questions') }}" style="color: #28d07d; text-decoration: none; margin-right: 15px;">Quiz</a>
+                <a href="{{ url_for('dashboard') }}" style="color: #4da3ff; text-decoration: none; margin-right: 15px;">My Dashboard</a>
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin') }}" style="color: #ffc107; text-decoration: none; margin-right: 15px;">Admin Panel</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" style="color: #ff6b6b; text-decoration: none;">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" style="color: white; text-decoration: none; margin-right: 15px;">Login</a>
+                <a href="{{ url_for('register') }}" style="color: #4da3ff; text-decoration: none;">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if current_user.is_authenticated and current_user.is_admin %}
+        <h1>Admin Dashboard</h1>
+
+        <div class="card">
+            <h2>📊 Platform Analytics & Statistics</h2>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 15px; text-align: center;">
+                <div style="background: #e9ecef; padding: 15px; border-radius: 6px;">
+                    <h3 style="margin: 0; font-size: 1.5em; color: #007bff;">{{ total_users }}</h3>
+                    <p style="margin: 5px 0 0 0; color: #555; font-size: 0.9em;">Total Users</p>
+                </div>
+                <div style="background: #e9ecef; padding: 15px; border-radius: 6px;">
+                    <h3 style="margin: 0; font-size: 1.5em; color: #28a745;">{{ total_attempts }}</h3>
+                    <p style="margin: 5px 0 0 0; color: #555; font-size: 0.9em;">Total Quiz Attempts</p>
+                </div>
+                <div style="background: #e9ecef; padding: 15px; border-radius: 6px;">
+                    <h3 style="margin: 0; font-size: 1.5em; color: #ffc107;">{{ avg_score }}</h3>
+                    <p style="margin: 5px 0 0 0; color: #555; font-size: 0.9em;">Avg Platform Score</p>
+                </div>
+                <div style="background: #e9ecef; padding: 15px; border-radius: 6px;">
+                    <h3 style="margin: 0; font-size: 1.5em; color: #17a2b8;">{{ total_questions }}</h3>
+                    <p style="margin: 5px 0 0 0; color: #555; font-size: 0.9em;">Question Bank Size</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                <canvas id="platformChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>👥 User Activity & Performance Logs</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Total Quizzes Taken</th>
+                        <th>Last Active (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users_data %}
+                    <tr>
+                        <td>{{ u.id }}</td>
+                        <td>{{ u.username }}</td>
+                        <td>{% if u.is_admin %}🔑 Admin{% else %}👤 Student{% endif %}</td>
+                        <td>{{ u.scores|length }}</td>
+                        <td>{{ u.last_seen.strftime('%Y-%m-%d %H:%M:%S') if u.last_seen else 'Never' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Add New Question</h2>
+            <form method="POST" action="{{ url_for('admin') }}">
+                <div class="grid">
+                    <div>
+                        <label>Question (English)</label>
+                        <textarea name="question_en" rows="3" required></textarea>
+                    </div>
+                    <div>
+                        <label>Question (Japanese)</label>
+                        <textarea name="question_ja" rows="3" required></textarea>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div><label>Option A (EN)</label><input type="text" name="option_a_en" required></div>
+                    <div><label>Option A (JA)</label><input type="text" name="option_a_ja" required></div>
+                    <div><label>Option B (EN)</label><input type="text" name="option_b_en" required></div>
+                    <div><label>Option B (JA)</label><input type="text" name="option_b_ja" required></div>
+                    <div><label>Option C (EN)</label><input type="text" name="option_c_en" required></div>
+                    <div><label>Option C (JA)</label><input type="text" name="option_c_ja" required></div>
+                    <div><label>Option D (EN)</label><input type="text" name="option_d_en" required></div>
+                    <div><label>Option D (JA)</label><input type="text" name="option_d_ja" required></div>
+                </div>
+
+                <div style="margin-bottom: 15px; max-width: 200px;">
+                    <label>Correct Answer</label>
+                    <select name="correct_answer" required>
+                        <option value="A">Option A</option>
+                        <option value="B">Option B</option>
+                        <option value="C">Option C</option>
+                        <option value="D">Option D</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save Question to Database</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Question Bank ({{ questions|length }} Total)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Question (EN / JA)</th>
+                        <th>Answer</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in questions %}
+                    <tr>
+                        <td>{{ q.id }}</td>
+                        <td>
+                            <strong>{{ q.question_en }}</strong><br>
+                            <small style="color: #555;">{{ q.question_ja }}</small>
+                        </td>
+                        <td><strong>{{ q.correct_answer }}</strong></td>
+                        <td>
+                            <form method="POST" action="{{ url_for('delete_question', question_id=q.id) }}" onsubmit="return confirm('Delete this question?');">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <script>
+            const ctx = document.getElementById('platformChart').getContext('2d');
+            const platformChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Total Users', 'Quiz Attempts', 'Question Bank Size'],
+                    datasets: [{
+                        label: 'Platform Metrics Overview',
+                        data: [{{ total_users }}, {{ total_attempts }}, {{ total_questions }}],
+                        backgroundColor: [
+                            'rgba(0, 123, 255, 0.6)',
+                            'rgba(40, 167, 69, 0.6)',
+                            'rgba(23, 162, 184, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(0, 123, 255, 1)',
+                            'rgba(40, 167, 69, 1)',
+                            'rgba(23, 162, 184, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+    {% else %}
+        <div class="card">
+            <h2>Access Denied</h2>
+            <p>This page is restricted to administrator accounts only.</p>
+            <a href="{{ url_for('select_questions') }}">Return to Quiz Setup</a>
+        </div>
+    {% endif %}
+</body>
+</html>

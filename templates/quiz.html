@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IT Passport Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f6f9; }
+        .question-card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .ja { color: #555; margin-bottom: 15px; }
+        .option { display: block; margin: 8px 0; cursor: pointer; }
+        .score-banner { background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; font-size: 18px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <div style="background: #333; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-radius: 6px;">
+        <div>
+            <a href="{{ url_for('select_questions') }}" style="color: white; text-decoration: none; font-weight: bold; font-size: 1.1em;">IT Passport Quiz</a>
+        </div>
+        <div>
+            {% if current_user.is_authenticated %}
+                <span style="margin-right: 15px;">👤 {{ current_user.username }}</span>
+                <a href="{{ url_for('select_questions') }}" style="color: #28d07d; text-decoration: none; margin-right: 15px;">Quiz</a>
+                <a href="{{ url_for('dashboard') }}" style="color: #4da3ff; text-decoration: none; margin-right: 15px;">My Dashboard</a>
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin') }}" style="color: #ffc107; text-decoration: none; margin-right: 15px;">Admin Panel</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" style="color: #ff6b6b; text-decoration: none;">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" style="color: white; text-decoration: none; margin-right: 15px;">Login</a>
+                <a href="{{ url_for('register') }}" style="color: #4da3ff; text-decoration: none;">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <h1>IT Passport Quiz Platform</h1>
+
+    {% if score is not none %}
+        <div class="score-banner">
+            Your Score: {{ score }} / {{ total }}
+            {% if current_user.is_authenticated %}
+                &nbsp;|&nbsp; <a href="{{ url_for('select_questions') }}" style="color: #155724;">Choose Another Question Count</a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        <input type="hidden" name="lang" value="{{ lang }}">
+
+        {% for q in quiz_data %}
+            <div class="question-card">
+                <input type="hidden" name="question_ids" value="{{ q.id }}">
+
+                <h3>
+                    Q{{ loop.index }}:
+                    {% if lang == 'en' %}
+                        {{ q.question_en }}
+                    {% elif lang == 'bilingual' %}
+                        {{ q.question_en }}
+                    {% else %}
+                        {{ q.question_ja }}
+                    {% endif %}
+                </h3>
+
+                {% if lang == 'bilingual' %}
+                    <div class="ja">{{ q.question_ja }}</div>
+                {% endif %}
+
+                {% for opt in q.options %}
+                    <label class="option">
+                        <input type="radio" name="question_{{ q.id }}" value="{{ opt.label }}" required>
+                        <strong>{{ opt.label }}:</strong>
+                        {% if lang == 'en' %}
+                            {{ opt.en }}
+                        {% elif lang == 'bilingual' %}
+                            {{ opt.en }} / {{ opt.ja }}
+                        {% else %}
+                            {{ opt.ja }}
+                        {% endif %}
+                    </label>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit">Submit Answers</button>
+    </form>
+</body>
+</html>

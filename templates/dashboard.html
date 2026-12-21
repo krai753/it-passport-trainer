@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Dashboard - IT Passport Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 0 20px; background: #f8f9fa; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; text-align: center; }
+        .stat-box { background: #f1f3f5; padding: 12px; border-radius: 6px; }
+        .stat-value { font-size: 1.3em; font-weight: bold; color: #007bff; }
+        .stat-label { font-size: 0.85em; color: #555; margin-top: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background: #f1f1f1; }
+    </style>
+</head>
+<body>
+    <div style="background: #333; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-radius: 6px;">
+        <div>
+            <a href="{{ url_for('select_questions') }}" style="color: white; text-decoration: none; font-weight: bold; font-size: 1.1em;">IT Passport Quiz</a>
+        </div>
+        <div>
+            {% if current_user.is_authenticated %}
+                <span style="margin-right: 15px;">👤 {{ current_user.username }}</span>
+                <a href="{{ url_for('select_questions') }}" style="color: #28d07d; text-decoration: none; margin-right: 15px;">Quiz</a>
+                <a href="{{ url_for('dashboard') }}" style="color: #4da3ff; text-decoration: none; margin-right: 15px;">My Dashboard</a>
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin') }}" style="color: #ffc107; text-decoration: none; margin-right: 15px;">Admin Panel</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" style="color: #ff6b6b; text-decoration: none;">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" style="color: white; text-decoration: none; margin-right: 15px;">Login</a>
+                <a href="{{ url_for('register') }}" style="color: #4da3ff; text-decoration: none;">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <h1>Welcome, {{ current_user.username }}!</h1>
+
+    {% if scores %}
+        {% set ns = namespace(pct_sum=0, best_pct=0) %}
+        {% for s in scores %}
+            {% set pct = ((s.score / s.total) * 100) if s.total > 0 else 0 %}
+            {% set ns.pct_sum = ns.pct_sum + pct %}
+            {% if pct > ns.best_pct %}
+                {% set ns.best_pct = pct %}
+            {% endif %}
+        {% endfor %}
+        <div class="card">
+            <h2>Your Summary</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value">{{ scores|length }}</div>
+                    <div class="stat-label">Quizzes Taken</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">{{ ns.best_pct | round(1) }}%</div>
+                    <div class="stat-label">Best Score</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">{{ (ns.pct_sum / (scores|length)) | round(1) }}%</div>
+                    <div class="stat-label">Average Score</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <h2>Your Quiz Score History</h2>
+        {% if scores %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Attempt #</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in scores %}
+                <tr>
+                    <td>{{ loop.revindex }}</td>
+                    <td>{{ s.score }} / {{ s.total }}</td>
+                    <td>{{ ((s.score / s.total) * 100) | round(1) if s.total > 0 else 0 }}%</td>
+                    <td>{{ s.timestamp.strftime('%Y-%m-%d %H:%M') if s.timestamp else 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>You haven't completed any quizzes while logged in yet! Head over to the <a href="{{ url_for('select_questions') }}">Quiz page</a> to take your first test.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

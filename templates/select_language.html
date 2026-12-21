@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Language - IT Passport Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 0; }
+        .page-wrap { display: flex; justify-content: center; align-items: center; min-height: calc(100vh - 80px); padding: 20px; box-sizing: border-box; }
+        .card { background: #ffffff; padding: 32px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); width: 100%; max-width: 460px; text-align: center; }
+        h2 { margin-top: 0; color: #222; }
+        p.subtitle { color: #555; font-size: 14px; margin-bottom: 24px; }
+        .lang-grid { display: flex; flex-direction: column; gap: 12px; }
+        .lang-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; font-size: 17px; font-weight: bold; border: 2px solid #0066cc; border-radius: 8px; background: #f0f7ff; color: #0066cc; cursor: pointer; transition: all 0.2s ease; text-decoration: none; }
+        .lang-btn:hover { background: #0066cc; color: #ffffff; }
+        .lang-btn span.desc { font-size: 12px; font-weight: normal; margin-top: 4px; opacity: 0.85; }
+        .lang-btn.bilingual { border-color: #28a745; background: #f2fbf4; color: #1e7e34; }
+        .lang-btn.bilingual:hover { background: #28a745; color: #ffffff; }
+        .back-link { display: inline-block; margin-top: 20px; color: #555; text-decoration: none; font-size: 14px; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div style="background: #333; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <a href="{{ url_for('select_questions') }}" style="color: white; text-decoration: none; font-weight: bold; font-size: 1.1em;">IT Passport Quiz</a>
+        </div>
+        <div>
+            {% if current_user.is_authenticated %}
+                <span style="margin-right: 15px;">👤 {{ current_user.username }}</span>
+                <a href="{{ url_for('select_questions') }}" style="color: #28d07d; text-decoration: none; margin-right: 15px;">Quiz</a>
+                <a href="{{ url_for('dashboard') }}" style="color: #4da3ff; text-decoration: none; margin-right: 15px;">My Dashboard</a>
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin') }}" style="color: #ffc107; text-decoration: none; margin-right: 15px;">Admin Panel</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" style="color: #ff6b6b; text-decoration: none;">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" style="color: white; text-decoration: none; margin-right: 15px;">Login</a>
+                <a href="{{ url_for('register') }}" style="color: #4da3ff; text-decoration: none;">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="page-wrap">
+        <div class="card">
+            <h2>Choose Quiz Language</h2>
+            <p class="subtitle">
+                Selected <strong>{{ num }}</strong> question{% if num != 1 %}s{% endif %}. How would you like them displayed?
+            </p>
+
+            <div class="lang-grid">
+                <a href="{{ url_for('quiz', num=num, lang='ja') }}" class="lang-btn">
+                    日本語のみ (Japanese Only)
+                    <span class="desc">Clean layout matching the real IT Passport exam</span>
+                </a>
+                <a href="{{ url_for('quiz', num=num, lang='en') }}" class="lang-btn">
+                    English Only
+                    <span class="desc">Practice using English translations only</span>
+                </a>
+                <a href="{{ url_for('quiz', num=num, lang='bilingual') }}" class="lang-btn bilingual">
+                    Bilingual (EN / 日本語)
+                    <span class="desc">Show both English and Japanese side by side</span>
+                </a>
+            </div>
+
+            <a href="{{ url_for('select_questions') }}" class="back-link">← Change Question Count</a>
+        </div>
+    </div>
+</body>
+</html>
